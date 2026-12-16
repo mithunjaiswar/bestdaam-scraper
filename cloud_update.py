@@ -37,7 +37,16 @@ def main():
     if os.environ.get("SUPABASE_URL") and os.environ.get(
         "SUPABASE_SERVICE_ROLE_KEY"
     ):
-        run(PYTHON, "sync_catalog_to_supabase.py")
+        # Supabase is an optional backup copy; the website reads
+        # data/products.json. A Supabase outage (for example a paused
+        # project) must not stop fresh prices from being published.
+        try:
+            run(PYTHON, "sync_catalog_to_supabase.py")
+        except subprocess.CalledProcessError as error:
+            print(
+                "\n::warning::Supabase sync failed "
+                f"(exit {error.returncode}); website catalog is still updated."
+            )
     else:
         print("\nSupabase secrets missing: catalog GitHub par safely update hoga.")
 
