@@ -593,7 +593,7 @@ def load_flipkart_price_history():
             price
         FROM price_history
         WHERE LOWER(source) = 'flipkart'
-          AND observed_on >= DATE('now', '-89 day', 'localtime')
+          AND observed_on >= DATE('now', '-365 day', 'localtime')
         ORDER BY product_url, observed_on
         """
     )
