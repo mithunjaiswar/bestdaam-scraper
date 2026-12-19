@@ -28,6 +28,17 @@ def main():
     os.environ["BESTDAAM_SITE_DIR"] = str(site_dir)
     os.environ["HEADLESS"] = "true"
 
+    # Flipkart listing-page automation is disabled unless the operator has
+    # verified that this source and collection method are permitted. Keeping
+    # this opt-in prevents Playwright from opening merchant pages by default.
+    if os.environ.get("FLIPKART_SOURCE_AUTHORIZED", "").strip().lower() != "true":
+        print(
+            "Flipkart browser refresh skipped: set FLIPKART_SOURCE_AUTHORIZED=true "
+            "only after source permission has been verified."
+        )
+        run(PYTHON, "refresh_amazon_creators.py")
+        return
+
     run(PYTHON, "hydrate_database_from_catalog.py")
     run(PYTHON, "main.py")
     run(PYTHON, "export_catalog_to_bestdaam.py")

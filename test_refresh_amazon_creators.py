@@ -49,6 +49,9 @@ class AmazonCreatorsRefreshTests(unittest.TestCase):
         self.assertEqual(
             products[0]["prices"][0]["checkedAt"], "2026-08-18T00:00:00+00:00"
         )
+        self.assertEqual(
+            products[0]["prices"][0]["source"], "amazon_creators_api"
+        )
 
     def test_preserves_offer_when_item_is_out_of_stock(self):
         products = [

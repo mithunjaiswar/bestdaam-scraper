@@ -109,6 +109,12 @@ class SyncBrowserManager:
         self.page: SyncPage | None = None
 
     def start(self) -> SyncPage:
+        if os.environ.get("FLIPKART_SOURCE_AUTHORIZED", "").strip().lower() != "true":
+            raise PermissionError(
+                "Flipkart Playwright access is disabled. Verify source permission "
+                "before setting FLIPKART_SOURCE_AUTHORIZED=true."
+            )
+
         try:
             self.playwright = sync_playwright().start()
 

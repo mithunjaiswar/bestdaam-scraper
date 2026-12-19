@@ -1,5 +1,5 @@
 import csv
-from datetime import datetime
+from datetime import datetime, timezone
 import json
 import os
 import re
@@ -208,6 +208,8 @@ def load_existing_amazon_entries():
                     "store": "Amazon",
                     "price": price,
                     "url": url,
+                    "source": price_entry.get("source"),
+                    "checkedAt": price_entry.get("checkedAt"),
                 }
 
     return entries
@@ -505,11 +507,15 @@ def load_amazon_matches():
 
             key = normalize_key(flipkart_product)
 
+            checked_at = clean_text(row.get("checkedAt") or row.get("checked_at")) or None
+            source = clean_text(row.get("source")) or "amazon_comparison_csv"
             matches[key] = {
                 "store": "Amazon",
                 "price": amazon_price,
                 "url": amazon_url,
                 "matched_product": amazon_product,
+                "source": source,
+                "checkedAt": checked_at,
             }
 
     return matches
@@ -629,6 +635,21 @@ def make_unique_id(base_id, used_ids):
         counter += 1
 
 
+def offer_checked_at(value):
+    """Normalize the scraper's UTC observation timestamp for the offer record."""
+    text = clean_text(value)
+    if not text:
+        return None
+    try:
+        observed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if observed.tzinfo is None:
+        # Older SQLite rows were written on GitHub-hosted runners in UTC.
+        observed = observed.replace(tzinfo=timezone.utc)
+    return observed.astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
 def build_product(
     row,
     amazon_matches,
@@ -660,6 +681,8 @@ def build_product(
         "store": "Flipkart",
         "price": flipkart_price,
         "url": flipkart_url,
+        "source": "flipkart_listing_page",
+        "checkedAt": offer_checked_at(row["last_seen_at"]),
     }
 
     existing_affiliate_url = existing_affiliate_urls.get(
@@ -695,6 +718,8 @@ def build_product(
                 "store": "Amazon",
                 "price": amazon_match["price"],
                 "url": amazon_match["url"],
+                "source": amazon_match.get("source"),
+                "checkedAt": amazon_match.get("checkedAt"),
             }
         )
         used_amazon_urls.add(amazon_match["url"])

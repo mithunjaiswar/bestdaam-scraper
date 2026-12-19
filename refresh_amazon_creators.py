@@ -141,12 +141,12 @@ def refresh_catalog(products: list[dict], items: list[dict], checked_at: str) ->
                 continue
             price, detail_url = parsed
             normalized_price = int(price) if price.is_integer() else price
-            if offer.get("price") != normalized_price or detail_url:
-                offer["price"] = normalized_price
-                if detail_url:
-                    offer["url"] = detail_url
-                offer["checkedAt"] = checked_at
-                updates += 1
+            offer["price"] = normalized_price
+            offer["source"] = "amazon_creators_api"
+            offer["checkedAt"] = checked_at
+            if detail_url:
+                offer["url"] = detail_url
+            updates += 1
     return updates
 
 

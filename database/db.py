@@ -1,5 +1,6 @@
 import sqlite3
 import re
+from datetime import datetime, timezone
 from typing import Any
 
 
@@ -158,7 +159,7 @@ class Database:
                     source,
                     last_seen_at
                 )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, DATETIME('now', 'localtime'))
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(url) DO UPDATE SET
                     name = excluded.name,
                     category = excluded.category,
@@ -169,7 +170,7 @@ class Database:
                     ratings_reviews = excluded.ratings_reviews,
                     image = excluded.image,
                     source = excluded.source,
-                    last_seen_at = DATETIME('now', 'localtime')
+                    last_seen_at = excluded.last_seen_at
                 """,
                 (
                     product.get("name"),
@@ -182,6 +183,7 @@ class Database:
                     product.get("image"),
                     url,
                     product.get("source"),
+                    datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z"),
                 ),
             )
 
